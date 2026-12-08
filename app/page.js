@@ -18,7 +18,7 @@ export default async function Home() {
   const initialArticles =
     newslettersRes.success && newslettersRes.items?.length > 0
       ? newslettersRes.items
-      : siteData.blog.articles;
+      : [];
 
   const initialGalleryItems =
     galleryRes.success && galleryRes.items?.length > 0

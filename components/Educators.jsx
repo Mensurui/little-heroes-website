@@ -22,8 +22,8 @@ export default function Educators() {
           </h2>
         </div>
 
-        {/* 4 Educator Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Educator Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
           {educators.map((educator, idx) => (
             <motion.div
               key={educator.id}

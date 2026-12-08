@@ -1,7 +1,9 @@
 import About from "@/components/About";
 import Educators from "@/components/Educators";
 import WavyCard from "@/components/ui/WavyCard";
+import Image from "next/image";
 import Link from "next/link";
+import { siteData } from "@/data/siteData";
 import { ShieldCheck, Heart, Sparkles, Smile } from "lucide-react";
 
 export const metadata = {
@@ -11,6 +13,7 @@ export const metadata = {
 };
 
 export default function AboutPage() {
+  const { founder } = siteData;
   const pillars = [
     {
       icon: ShieldCheck,
@@ -80,6 +83,44 @@ export default function AboutPage() {
 
       {/* Meet Our Educators */}
       <Educators />
+
+      {/* Founder Profile */}
+      <section className="py-20 lg:py-24 bg-sky-50/40 dark:bg-slate-900/40 transition-colors">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-5">
+              <div className="relative w-full h-[340px] sm:h-[420px] rounded-3xl overflow-hidden shadow-2xl border border-transparent dark:border-slate-800">
+                <Image
+                  src={founder.image}
+                  alt="The Little Heroes International Daycare & Preschool team"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-5">
+              <span className="text-xs sm:text-sm font-bold tracking-widest text-sky-500 dark:text-sky-400 uppercase">
+                {founder.heading}
+              </span>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                A Business Mind, A Parent&apos;s Heart
+              </h2>
+              <div className="space-y-4">
+                {founder.paragraphs.map((paragraph, idx) => (
+                  <p
+                    key={idx}
+                    className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed font-normal"
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Bottom CTA Banner */}
       <section className="py-16 bg-sky-400 text-white text-center">

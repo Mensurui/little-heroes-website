@@ -1,23 +1,19 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { siteData } from "@/data/siteData";
 import WavyCard from "@/components/ui/WavyCard";
-import BlogDetailModal from "@/components/BlogDetailModal";
 import { fetchPublishedNewsletters } from "@/services/blogService";
 import {
-  Sparkles,
   ArrowRight,
   Search,
   X,
   Clock,
-  User,
-  Calendar,
-  ChevronDown,
-  Check,
+  CalendarDays,
+  Camera,
 } from "lucide-react";
 
 function getArticleDateInfo(article) {
@@ -47,25 +43,40 @@ function getArticleDateInfo(article) {
   return { year, monthIndex, monthName, shortMonth, key, label };
 }
 
+function PostThumbnail({ src, alt, className = "" }) {
+  if (src) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        unoptimized
+        sizes="(max-width: 640px) 100vw, 25vw"
+        className={`object-cover transition-transform duration-500 group-hover:scale-105 ${className}`}
+      />
+    );
+  }
+
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-sky-50 via-white to-sky-100 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800 text-sky-300 dark:text-slate-600">
+      <Camera size={26} />
+      <span className="text-[10px] font-semibold uppercase tracking-widest">
+        Little Heroes
+      </span>
+    </div>
+  );
+}
+
 export default function BlogSection({ initialArticles = [] }) {
   const { blog, brand } = siteData;
 
   const hasInitial = Array.isArray(initialArticles) && initialArticles.length > 0;
   const [articles, setArticles] = useState(hasInitial ? initialArticles : []);
   const [loading, setLoading] = useState(!hasInitial);
-  const [selectedArticle, setSelectedArticle] = useState(null);
-  const [isLiveSource, setIsLiveSource] = useState(hasInitial);
-  const [selectedCategory, setSelectedCategory] = useState("All Updates");
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedArchive, setSelectedArchive] = useState(null);
-
-  const categories = [
-    "All Updates",
-    "Little Explorers (1-2 yrs)",
-    "Curious Learners (2-3 yrs)",
-    "Confident Creators (3-4 yrs)",
-    "Weekly Updates",
-  ];
 
   // Dynamic Archive Timeline calculation (grouped by year & month)
   const archiveTimeline = useMemo(() => {
@@ -104,11 +115,6 @@ export default function BlogSection({ initialArticles = [] }) {
   }, [articles]);
 
   const filteredArticles = articles.filter((a) => {
-    // 1. Category Filter
-    const matchesCategory =
-      selectedCategory === "All Updates" || a.category === selectedCategory;
-
-    // 2. Search Query Filter
     const q = searchQuery.trim().toLowerCase();
     const matchesQuery =
       !q ||
@@ -116,7 +122,6 @@ export default function BlogSection({ initialArticles = [] }) {
       (a.excerpt && a.excerpt.toLowerCase().includes(q)) ||
       (a.author && a.author.toLowerCase().includes(q));
 
-    // 3. Month & Year Archive Filter
     const matchesArchive =
       !selectedArchive ||
       (() => {
@@ -124,21 +129,8 @@ export default function BlogSection({ initialArticles = [] }) {
         return info && info.key === selectedArchive.key;
       })();
 
-    return matchesCategory && matchesQuery && matchesArchive;
+    return matchesQuery && matchesArchive;
   });
-
-  const getCategoryBadgeStyle = (cat) => {
-    if (cat?.includes("Explorers")) {
-      return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300 border-emerald-200/60";
-    }
-    if (cat?.includes("Curious")) {
-      return "bg-sky-50 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300 border-sky-200/60";
-    }
-    if (cat?.includes("Confident")) {
-      return "bg-amber-50 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300 border-amber-200/60";
-    }
-    return "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200/60";
-  };
 
   useEffect(() => {
     let isMounted = true;
@@ -149,19 +141,15 @@ export default function BlogSection({ initialArticles = [] }) {
 
         if (!isMounted) return;
 
-        if (result.success && result.items && result.items.length > 0) {
+        if (result.success && Array.isArray(result.items)) {
           setArticles(result.items);
-          setIsLiveSource(true);
+          setLoadError(false);
         } else if (!hasInitial) {
-          setArticles(blog.articles || []);
-          setIsLiveSource(false);
+          setLoadError(true);
         }
       } catch (err) {
         if (!isMounted) return;
-        if (!hasInitial) {
-          setArticles(blog.articles || []);
-          setIsLiveSource(false);
-        }
+        if (!hasInitial) setLoadError(true);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -172,7 +160,13 @@ export default function BlogSection({ initialArticles = [] }) {
     return () => {
       isMounted = false;
     };
-  }, [blog.articles, hasInitial]);
+  }, [reloadKey]);
+
+  const handleRetry = () => {
+    setLoading(true);
+    setLoadError(false);
+    setReloadKey((key) => key + 1);
+  };
 
   return (
     <section
@@ -191,13 +185,12 @@ export default function BlogSection({ initialArticles = [] }) {
             {blog.title}
           </h2>
           <p className="text-slate-500 dark:text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
-            Weekly classroom journals, learning highlights, and announcements directly from our lead educators.
+            Weekly classroom journals, learning highlights, and announcements directly from the Little Heroes team.
           </p>
         </div>
 
-        {/* Search Bar, Classroom Tabs & Horizon Timeline Ribbon */}
+        {/* Search Bar & Horizon Timeline Ribbon */}
         <div className="max-w-4xl mx-auto mb-10 space-y-4 sm:space-y-5">
-          {/* Real-time Search Input */}
           <div className="relative max-w-md mx-auto">
             <Search
               size={16}
@@ -221,27 +214,7 @@ export default function BlogSection({ initialArticles = [] }) {
             )}
           </div>
 
-          {/* Classroom Category Filter Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-            {categories.map((cat) => {
-              const isActive = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 border ${
-                    isActive
-                      ? "bg-sky-400 text-white border-sky-400 shadow-md shadow-sky-200/50 dark:shadow-none scale-105"
-                      : "bg-white dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-slate-800 hover:border-sky-300"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Option 1: Interactive Horizon Memory Timeline Strip (Mobile-Optimized) */}
+          {/* Interactive Horizon Memory Timeline Strip (Mobile-Optimized) */}
           {archiveTimeline.months.length > 0 && (
             <div className="relative pt-1 sm:pt-2">
               {/* Left/Right Gradient fade masks for smooth touch scrolling on mobile */}
@@ -312,17 +285,6 @@ export default function BlogSection({ initialArticles = [] }) {
             <span>
               Showing <strong className="text-slate-700 dark:text-slate-200">{filteredArticles.length}</strong> updates
             </span>
-            {selectedCategory !== "All Updates" && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                {selectedCategory}
-                <button
-                  onClick={() => setSelectedCategory("All Updates")}
-                  className="hover:text-rose-500"
-                >
-                  <X size={11} />
-                </button>
-              </span>
-            )}
             {selectedArchive && (
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-950/80 text-sky-700 dark:text-sky-300 font-semibold border border-sky-200/50 dark:border-sky-800/50">
                 {selectedArchive.label}
@@ -334,10 +296,9 @@ export default function BlogSection({ initialArticles = [] }) {
                 </button>
               </span>
             )}
-            {(selectedCategory !== "All Updates" || selectedArchive || searchQuery) && (
+            {(selectedArchive || searchQuery) && (
               <button
                 onClick={() => {
-                  setSelectedCategory("All Updates");
                   setSelectedArchive(null);
                   setSearchQuery("");
                 }}
@@ -370,6 +331,37 @@ export default function BlogSection({ initialArticles = [] }) {
               </WavyCard>
             ))}
           </div>
+        ) : loadError ? (
+          /* API error state — never fall back to invented articles */
+          <div className="text-center py-16 px-6 max-w-md mx-auto space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-400 flex items-center justify-center mx-auto">
+              <CalendarDays size={24} />
+            </div>
+            <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+              We couldn&apos;t load the updates
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-500">
+              The school&apos;s news feed is temporarily unavailable. Please try again in a moment.
+            </p>
+            <button
+              onClick={handleRetry}
+              className="px-5 py-2 rounded-full bg-sky-400 text-white text-xs font-bold hover:bg-sky-500 transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : articles.length === 0 ? (
+          <div className="text-center py-16 px-6 max-w-md mx-auto space-y-3">
+            <div className="w-14 h-14 rounded-2xl bg-sky-50 dark:bg-slate-800 text-sky-400 flex items-center justify-center mx-auto">
+              <Camera size={24} />
+            </div>
+            <h4 className="text-lg font-bold text-slate-900 dark:text-white">
+              No published updates yet
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Classroom stories will appear here as soon as the team publishes them.
+            </p>
+          </div>
         ) : filteredArticles.length === 0 ? (
           /* Empty Filter State */
           <div className="text-center py-16 px-6 max-w-md mx-auto space-y-4">
@@ -380,12 +372,11 @@ export default function BlogSection({ initialArticles = [] }) {
               No matching updates found
             </h4>
             <p className="text-xs sm:text-sm text-slate-500">
-              Try adjusting your search terms, clearing the date filter, or select "All Updates" to view all classroom posts.
+              Try adjusting your search terms or clearing the date filter to view all classroom posts.
             </p>
             <button
               onClick={() => {
                 setSearchQuery("");
-                setSelectedCategory("All Updates");
                 setSelectedArchive(null);
               }}
               className="px-5 py-2 rounded-full bg-sky-400 text-white text-xs font-bold hover:bg-sky-500 transition-colors"
@@ -415,28 +406,17 @@ export default function BlogSection({ initialArticles = [] }) {
                       <div className="space-y-3.5">
                         {/* Article Thumbnail */}
                         <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-inner">
-                          <Image
-                            src={article.image}
-                            alt={article.title}
-                            fill
-                            unoptimized
-                            sizes="(max-width: 640px) 100vw, 25vw"
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
+                          <PostThumbnail src={article.image} alt={article.title} />
                         </div>
 
-                        {/* Top Metadata: Category Pill & Read Time */}
+                        {/* Top Metadata: Audience & Read Time */}
                         <div className="flex items-center justify-between gap-2 pt-0.5">
-                          <span
-                            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border truncate max-w-[150px] ${getCategoryBadgeStyle(
-                              article.category
-                            )}`}
-                          >
-                            {article.category || "Weekly Update"}
+                          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full border truncate max-w-[150px] bg-sky-50 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300 border-sky-200/60 dark:border-sky-800">
+                            {article.audience || "Update"}
                           </span>
                           <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1 flex-shrink-0">
                             <Clock size={11} className="text-amber-400" />
-                            {article.readTime || "2 min"}
+                            {article.readTime || "1 min read"}
                           </span>
                         </div>
 
@@ -471,7 +451,7 @@ export default function BlogSection({ initialArticles = [] }) {
             })}
           </div>
         )}
-      
+
         {/* Bottom Sky-Blue Social Banner */}
         <div className="relative mt-16 sm:mt-20 rounded-3xl bg-sky-400 p-8 sm:p-10 lg:p-12 text-white shadow-xl shadow-sky-200/50 dark:shadow-none overflow-hidden">
           {/* Subtle Organic Background Patterns */}
@@ -509,18 +489,7 @@ export default function BlogSection({ initialArticles = [] }) {
             </div>
           </div>
         </div>
-
-        {/* Full Article Reader Modal */}
-        <BlogDetailModal
-          article={selectedArticle}
-          isOpen={!!selectedArticle}
-          onClose={() => setSelectedArticle(null)}
-        />
       </div>
     </section>
   );
 }
-
-
-
-

@@ -59,8 +59,8 @@ export default function About() {
           >
             <div className="relative w-full h-[400px] sm:h-[480px] lg:h-[520px] rounded-3xl overflow-hidden shadow-2xl group border border-transparent dark:border-slate-800">
               <Image
-                src="https://images.unsplash.com/photo-1596464716127-f2a829822391?auto=format&fit=crop&q=80&w=1200"
-                alt="Little Heroes Colorful Playroom"
+                src="/images/about/classroom-2.jpg"
+                alt="Inside the Little Heroes International Daycare classroom"
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

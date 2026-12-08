@@ -30,9 +30,9 @@ export default function ProgramsPage() {
       desc: "Color sorting, tactile crafting, loose-parts exploration, and counting games.",
     },
     {
-      time: "10:00 - 10:30 AM",
+      time: "10:15 - 11:15 AM",
       icon: Apple,
-      title: "Nutritious Snack Break",
+      title: "Nutritious Snack Break and Outdoor Play(Recess)bun run dev",
       desc: "Fresh fruits, wholesome snacks, and hands-on table etiquette manners.",
     },
     {
