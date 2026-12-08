@@ -6,24 +6,22 @@ import Gallery from "@/components/Gallery";
 import BlogSection from "@/components/BlogSection";
 import BookingContact from "@/components/BookingContact";
 import { fetchPublishedNewsletters } from "@/services/blogService";
-import { fetchWebsiteGalleryImages } from "@/services/galleryService";
 import { siteData } from "@/data/siteData";
 
 export default async function Home() {
-  const [newslettersRes, galleryRes] = await Promise.all([
-    fetchPublishedNewsletters().catch(() => ({ success: false, items: [] })),
-    fetchWebsiteGalleryImages({ category: "All" }).catch(() => ({ success: false, items: [] })),
-  ]);
+  const newslettersRes = await fetchPublishedNewsletters().catch(() => ({
+    success: false,
+    items: [],
+  }));
 
   const initialArticles =
     newslettersRes.success && newslettersRes.items?.length > 0
       ? newslettersRes.items
       : [];
 
-  const initialGalleryItems =
-    galleryRes.success && galleryRes.items?.length > 0
-      ? galleryRes.items
-      : siteData.gallery.items;
+  // The gallery is curated locally — the CMS gallery endpoint currently
+  // returns unrelated uploads, so we never use it here.
+  const initialGalleryItems = siteData.gallery.items;
 
   return (
     <>
