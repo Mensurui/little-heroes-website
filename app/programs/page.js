@@ -39,7 +39,7 @@ export default function ProgramsPage() {
       time: "11:20 - 12:15 AM",
       icon: TreePine,
       title: "Work Time",
-      desc: "",
+      desc: "Montessori and High Scope learning activities, creative expression, and problem-solving tasks.",
     },
     {
       time: "12:20 - 01:15 PM",
