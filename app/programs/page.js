@@ -18,34 +18,52 @@ export default function ProgramsPage() {
       desc: "Gentle drop-off routine, soft music, and self-directed sensory toys.",
     },
     {
-      time: "08:30 - 09:15 AM",
+      time: "09:00 - 09:30 AM",
       icon: BookOpen,
-      title: "Morning Circle & Songs",
+      title: "Morning Circle Time",
       desc: "Story reading, greeting rhymes, and language readiness in English & Amharic.",
     },
     {
-      time: "09:15 - 10:00 AM",
+      time: "09:30 - 10:10 AM",
       icon: Sparkles,
-      title: "Curriculum & STEM Discovery",
+      title: "Montossori and High Scope Learning Activities",
       desc: "Color sorting, tactile crafting, loose-parts exploration, and counting games.",
     },
     {
       time: "10:15 - 11:15 AM",
       icon: Apple,
-      title: "Nutritious Snack Break and Outdoor Play(Recess)bun run dev",
+      title: "Nutritious Snack Break and Outdoor Play(Recess)",
       desc: "Fresh fruits, wholesome snacks, and hands-on table etiquette manners.",
     },
     {
-      time: "10:30 - 11:30 AM",
+      time: "11:20 - 12:15 AM",
       icon: TreePine,
-      title: "Outdoor Play & Gross Motor",
-      desc: "Sandpit, balance stepping stones, active cooperative games in the garden.",
+      title: "Work Time",
+      desc: "",
     },
     {
-      time: "11:30 - 12:30 PM",
+      time: "12:20 - 01:15 PM",
       icon: Clock,
-      title: "Creative Arts & Rest Time",
-      desc: "Watercolor painting, sponge stamping, and calming nap / relaxation time.",
+      title: "Lunch",
+      desc: "Nutritious meals, self-feeding, and social table manners.",
+    },
+    {
+      time: "01:15 - 02:00 PM",
+      icon: Clock,
+      title: "Montessori and High Scope Learning Activities",
+      desc: "Hands-on learning, creative expression, and problem-solving activities."
+    },
+    {
+      time: "02:00 - 03:00 PM",
+      icon: Clock,
+      title: "Nap / Rest Time",
+      desc: "Quiet time for rest, relaxation, and rejuvenation.",
+    },
+    {
+      time: "03:00 - 04:00 PM",
+      icon: Clock,
+      title: "Snack Time , Pick-up and Free play",
+      desc: "Nutritious snacks, self-directed play, and parent pick-up.",
     },
   ];
 

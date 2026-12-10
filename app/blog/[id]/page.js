@@ -147,7 +147,7 @@ export default async function BlogPostPage({ params }) {
           </Link>
 
           <nav className="text-xs font-medium text-slate-400 dark:text-slate-500">
-            <Link href="/" className="hover:text-sky-500 transition-colors">
+            {/* <Link href="/" className="hover:text-sky-500 transition-colors">
               Home
             </Link>
             {" / "}
@@ -157,7 +157,7 @@ export default async function BlogPostPage({ params }) {
             {" / "}
             <span className="text-sky-500 dark:text-sky-400 font-semibold truncate max-w-[180px] inline-block align-bottom">
               {article.audience || "Update"}
-            </span>
+            </span> */}
           </nav>
         </div>
 
